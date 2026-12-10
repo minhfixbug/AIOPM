@@ -14,6 +14,7 @@
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-extension-3178C6?logo=typescript&logoColor=white">
   <img alt="Manifest V3" src="https://img.shields.io/badge/Chrome%20%26%20Edge-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white">
   <img alt="Local-first" src="https://img.shields.io/badge/data-100%25%20local-2ea44f">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-yellow"></a>
 </p>
 
 <p align="center">
@@ -163,5 +164,9 @@ Run the tests with `cargo test -p aiopm-core`.
 Ideas, bug reports and pull requests are welcome. Please open an issue first
 for bigger changes. If you find a security problem, please report it privately
 instead of opening a public issue.
+
+## 📄 License
+
+[MIT](LICENSE): free to use, change and share. Just keep the copyright notice.
 
 <p align="center"><sub>Made with 🦀 Rust and ☕ by <a href="https://github.com/minhfixbug">minhfixbug</a></sub></p>
