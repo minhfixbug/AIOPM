@@ -12,6 +12,22 @@ use tauri::{
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     AppHandle, Emitter, Manager, WindowEvent,
 };
+use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
+
+/// Windows starts AIOPM with this flag at login: stay hidden in the tray.
+const MINIMIZED_FLAG: &str = "--minimized";
+
+/// Turns "start with Windows" on the first time the installed app runs.
+/// After that the user's choice in Settings is kept.
+fn enable_autostart_first_time(app: &AppHandle) {
+    let marker = paths::data_dir().join("autostart-configured");
+    if cfg!(debug_assertions) || marker.exists() {
+        return;
+    }
+    if app.autolaunch().enable().is_ok() {
+        let _ = std::fs::write(marker, "1");
+    }
+}
 
 /// Shared state. The vault is `None` while locked.
 pub struct Shared {
@@ -98,12 +114,19 @@ pub fn run() {
     tauri::Builder::default()
         // A second copy of the app just brings the first one to the front.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_main_window(app)))
+        .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec![MINIMIZED_FLAG])))
         .manage(shared.clone())
         .setup(move |app| {
             std::fs::create_dir_all(paths::data_dir())?;
             build_tray(app.handle())?;
             start_auto_lock(app.handle().clone(), shared.clone());
             browser_link::start(app.handle().clone(), shared.clone())?;
+            enable_autostart_first_time(app.handle());
+            // The window starts hidden (see tauri.conf.json). Show it unless
+            // Windows launched us at login, in which case we wait in the tray.
+            if !std::env::args().any(|a| a == MINIMIZED_FLAG) {
+                show_main_window(app.handle());
+            }
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -134,6 +157,8 @@ pub fn run() {
             commands::list_trash,
             commands::restore_entry,
             commands::purge_entry,
+            commands::get_autostart,
+            commands::set_autostart,
         ])
         .run(tauri::generate_context!())
         .expect("error while running AIOPM");

@@ -342,6 +342,13 @@ async function settingsDialog() {
   minutes.value = String(status.autoLockMinutes);
   minutes.addEventListener("change", async () => { await invoke("set_auto_lock", { minutes: +minutes.value }); status.autoLockMinutes = +minutes.value; toast("Saved"); });
 
+  const startup = h("input", { type: "checkbox" });
+  invoke<boolean>("get_autostart").then(v => (startup.checked = v)).catch(() => (startup.disabled = true));
+  startup.addEventListener("change", async () => {
+    try { await invoke("set_autostart", { enabled: startup.checked }); toast(startup.checked ? "AIOPM will start with Windows" : "AIOPM won't start with Windows"); }
+    catch (x) { toast(errText(x)); startup.checked = !startup.checked; }
+  });
+
   const cur = h("input", { type: "password", autocomplete: "current-password" });
   const nw = h("input", { type: "password", autocomplete: "new-password" });
   const nw2 = h("input", { type: "password", autocomplete: "new-password" });
@@ -366,6 +373,7 @@ async function settingsDialog() {
 
   const d = dialog(
     h("h3", {}, "Settings"),
+    h("div", { class: "checks" }, h("label", {}, startup, "Start AIOPM when Windows starts (it waits, locked, in the tray)")),
     h("label", {}, "Lock automatically after"), minutes,
     h("label", {}, "Sites where AIOPM never offers to save"), neverList,
     h("label", {}, "Current master password"), cur,

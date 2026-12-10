@@ -51,6 +51,7 @@ uploaded anywhere.
 | 🎲 **Strong password generator** | On sign-up forms it suggests a 20-character random password and fills the confirm box too. |
 | 🧹 **Self-cleaning vault** | If a filled login gets rejected ("wrong password"), AIOPM offers to remove it. Removed logins go to a **Trash** with **Undo**. |
 | 📥 **Import from Chrome and Edge** | Bring in both browsers' CSV exports. Duplicates are skipped, and conflicting passwords are flagged for review. |
+| 🚀 **Starts with Windows** | Waits quietly in the tray, locked, so the browsers can always reach it. You can turn it off in Settings. |
 | 🔒 **Auto-lock** | Locks after 15 idle minutes (you can change this) and wipes the key from memory. |
 | 🧭 **Two-step logins** | Handles "email first, password next" flows like Google and Microsoft. |
 | 🌙 **Dark mode** | Follows your Windows theme, in the app and in the page popups. |
@@ -153,7 +154,7 @@ Run the tests with `cargo test -p aiopm-core`.
 - [x] Chrome/Edge CSV import with dedupe
 - [x] Failed-login cleanup with Trash and Undo
 - [ ] Windows Hello unlock
-- [ ] Start with Windows (tray only)
+- [x] Start with Windows (waits locked in the tray)
 - [ ] Password health report (weak, reused or old passwords)
 - [ ] TOTP / 2FA codes
 - [ ] Encrypted backup and restore

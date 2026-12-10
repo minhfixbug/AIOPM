@@ -189,6 +189,22 @@ pub fn purge_entry(state: State<SharedState>, id: Uuid) -> Res<()> {
     with_vault(&state, |v| v.purge(id))
 }
 
+/// Is "start with Windows" on?
+#[tauri::command]
+pub fn get_autostart(app: AppHandle) -> Res<bool> {
+    use tauri_plugin_autostart::ManagerExt;
+    app.autolaunch().is_enabled().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn set_autostart(app: AppHandle, enabled: bool) -> Res<()> {
+    use tauri_plugin_autostart::ManagerExt;
+    let launcher = app.autolaunch();
+    let result = if enabled { launcher.enable() } else { launcher.disable() };
+    let _ = std::fs::write(paths::data_dir().join("autostart-configured"), "1");
+    result.map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 pub fn remove_never_site(state: State<SharedState>, site: String) -> Res<()> {
     with_vault(&state, |v| {

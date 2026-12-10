@@ -74,8 +74,8 @@ When it finishes it prints "All done." If something fails, see
 
 Closing the window keeps AIOPM running in the **system tray** (near the clock),
 so the browsers can still reach it. To quit, right-click the tray icon and
-choose **Quit AIOPM**. If you want AIOPM to start with Windows, press `Win+R`,
-type `shell:startup`, and put a shortcut to AIOPM in that folder.
+choose **Quit AIOPM**. AIOPM starts with Windows automatically: at login it waits, locked, in the
+tray. You can turn this off in **Settings** in the app.
 
 ### 4. Load the extension in Chrome
 
