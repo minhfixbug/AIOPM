@@ -1,0 +1,16 @@
+target/
+node_modules/
+extension/dist/
+desktop/dist/
+*.log
+desktop/src-tauri/gen/
+
+# Never commit passwords: vault files, browser password exports, keys, secrets.
+*.csv
+vault.json
+vault.json.*
+ipc.json
+*.pem
+*.key
+.env
+.env.*

@@ -1,0 +1,21 @@
+[package]
+name = "aiopm-desktop"
+version = "0.1.0"
+edition = "2021"
+description = "AIOPM desktop vault app"
+
+[lib]
+name = "aiopm_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+aiopm-core = { path = "../../core" }
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["serde"] }
+zeroize = "1"

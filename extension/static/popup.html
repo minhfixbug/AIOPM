@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>AIOPM</title>
+    <style>
+      body { margin: 0; width: 320px; font: 13px "Segoe UI", system-ui, sans-serif; color: #1d2330; background: #fff; }
+      header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #e2e5ec; }
+      header img { width: 20px; height: 20px; }
+      header strong { flex: 1; }
+      section { padding: 10px 12px; border-bottom: 1px solid #eceef3; }
+      h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #6b7385; margin: 0 0 6px; }
+      .status { color: #6b7385; }
+      .acct { display: flex; align-items: center; gap: 6px; padding: 6px 0; }
+      .acct .who { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      button { font: inherit; padding: 4px 9px; border: 1px solid #d5d9e2; border-radius: 6px; background: #fff; cursor: pointer; color: inherit; }
+      button.primary { background: #2f6fed; border-color: #2f6fed; color: #fff; }
+      .gen { font-family: Consolas, monospace; word-break: break-all; padding: 6px 8px; background: #f3f5f8; border-radius: 6px; margin-bottom: 6px; }
+      .row { display: flex; gap: 6px; }
+      @media (prefers-color-scheme: dark) {
+        body { background: #1e222a; color: #e8ebf1; } header, section { border-color: #2e3440; }
+        button { background: #15181e; border-color: #333a46; } .gen { background: #15181e; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <img src="icons/icon32.png" alt="" />
+      <strong>AIOPM</strong>
+      <button id="open">Open app</button>
+    </header>
+    <section>
+      <div id="status" class="status">Connecting…</div>
+    </section>
+    <section id="accounts-section" hidden>
+      <h2>Logins for this site</h2>
+      <div id="accounts"></div>
+    </section>
+    <section>
+      <h2>Password generator</h2>
+      <div id="gen" class="gen"></div>
+      <div class="row"><button id="regen">New one</button><button id="copygen" class="primary">Copy</button></div>
+    </section>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+[package]
+name = "aiopm-host"
+version = "0.1.0"
+edition = "2021"
+description = "Native messaging host: relays messages between the browser extension and the AIOPM desktop app"
+
+[[bin]]
+name = "aiopm-host"
+path = "src/main.rs"
+
+[dependencies]
+aiopm-core = { path = "../core" }
+serde_json = "1"
