@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b2a6b"/>
+      <stop offset="0.55" stop-color="#2f6fed"/>
+      <stop offset="1" stop-color="#7b5cf0"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="360" rx="28" fill="url(#bg)"/>
+  <circle cx="1080" cy="40" r="220" fill="url(#glow)"/>
+  <circle cx="140" cy="380" r="200" fill="url(#glow)"/>
+  <!-- icon -->
+  <g transform="translate(120 90)">
+    <rect width="180" height="180" rx="40" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-opacity="0.35"/>
+    <circle cx="90" cy="72" r="34" fill="#ffffff"/>
+    <path d="M70 96 H110 L120 150 H60 Z" fill="#ffffff"/>
+    <circle cx="90" cy="74" r="11" fill="#2f6fed"/>
+    <rect x="85" y="80" width="10" height="34" rx="3" fill="#2f6fed"/>
+  </g>
+  <text x="350" y="170" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="88" font-weight="800" fill="#ffffff" letter-spacing="2">AIOPM</text>
+  <text x="354" y="222" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#ffffff" fill-opacity="0.92">One encrypted vault. Chrome and Edge. Zero cloud.</text>
+  <g font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#ffffff">
+    <rect x="354" y="250" width="150" height="36" rx="18" fill="#ffffff" fill-opacity="0.16"/>
+    <text x="429" y="274" text-anchor="middle">Argon2id</text>
+    <rect x="516" y="250" width="200" height="36" rx="18" fill="#ffffff" fill-opacity="0.16"/>
+    <text x="616" y="274" text-anchor="middle">XChaCha20-Poly1305</text>
+    <rect x="728" y="250" width="150" height="36" rx="18" fill="#ffffff" fill-opacity="0.16"/>
+    <text x="803" y="274" text-anchor="middle">Local-first</text>
+    <rect x="890" y="250" width="170" height="36" rx="18" fill="#ffffff" fill-opacity="0.16"/>
+    <text x="975" y="274" text-anchor="middle">Rust + Tauri</text>
+  </g>
+</svg>

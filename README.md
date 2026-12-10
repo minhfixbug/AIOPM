@@ -1,262 +1,167 @@
-# AIOPM: All-in-one password manager
+<p align="center">
+  <img src="docs/images/banner.svg" alt="AIOPM: one encrypted vault for Chrome and Edge" width="100%">
+</p>
 
-A personal, local-only password manager for Windows. One encrypted vault is
-shared by **Chrome and Edge**, so a login saved in one browser fills in the
-other.
+<p align="center">
+  <b>The all-in-one password manager that lives on <i>your</i> PC.</b><br>
+  One encrypted vault, shared by Chrome <i>and</i> Edge. No account, no server, no subscription.
+</p>
 
-Version 0.1 can:
+<p align="center">
+  <img alt="Platform: Windows" src="https://img.shields.io/badge/platform-Windows-0078D4?logo=windows&logoColor=white">
+  <img alt="Rust" src="https://img.shields.io/badge/Rust-core-000000?logo=rust&logoColor=white">
+  <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-extension-3178C6?logo=typescript&logoColor=white">
+  <img alt="Manifest V3" src="https://img.shields.io/badge/Chrome%20%26%20Edge-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white">
+  <img alt="Local-first" src="https://img.shields.io/badge/data-100%25%20local-2ea44f">
+</p>
 
-- **Fill logins.** Click into a username or password box and a small list of
-  the accounts saved for that site appears under it. Click one (or use the
-  arrow keys and Enter) to fill it.
-- **Offer to save logins.** After you sign up or log in with a new password, a
-  card asks: **Save**, **Not now** or **Never for this site**. If you log in
-  with a different password than the saved one, it offers to **Update** it.
-- **Suggest strong passwords.** On sign-up and "new password" boxes it offers a
-  20-character random password and fills both the password and confirm boxes.
-- **Import from Chrome and Edge.** Import the CSV files both browsers export.
-  Logins already in the vault are skipped, so importing both files is safe.
+<p align="center">
+  <a href="#-features">Features</a> ·
+  <a href="#-see-it-in-action">Screenshots</a> ·
+  <a href="#-how-it-works">How it works</a> ·
+  <a href="#-security">Security</a> ·
+  <a href="#-quick-start">Quick start</a> ·
+  <a href="#-roadmap">Roadmap</a>
+</p>
 
 ---
 
-## How it fits together
+## 🤔 Why AIOPM?
 
-```
- Chrome ─┐                          ┌──────────────────────────────┐
-         ├─ AIOPM extension ──►  aiopm-host.exe  ──► AIOPM desktop app │
- Edge  ──┘   (same code)       (small helper the     (holds the unlocked
-                                browser starts)       vault, tray icon)
-                                                     │
-                                                     ▼
-                                       %APPDATA%\AIOPM\vault.json (encrypted)
-```
+If you use **both Chrome and Edge**, your passwords end up split in two
+places. One browser has your work logins, the other has the rest, and neither
+knows about the other. Cloud password managers fix that, but they ask you to
+hand your whole digital life to somebody else's server.
 
-| Folder | What it is |
+**AIOPM takes a different path.** A small desktop app keeps **one encrypted
+vault on your own disk**. A lightweight extension connects **both browsers** to
+it, so a login saved in Edge fills in Chrome a second later. Nothing is ever
+uploaded anywhere.
+
+## ✨ Features
+
+| | |
 |---|---|
-| `core/` | Rust library: encryption, the vault file, site matching, CSV import, generator. It has unit tests. |
-| `desktop/` | The Tauri desktop app (Rust in `src-tauri/`, window UI in `src/`). |
-| `native-host/` | `aiopm-host.exe`, the helper Chrome/Edge start to reach the app ("native messaging"). |
-| `extension/` | The Manifest V3 browser extension (TypeScript). One build works in both browsers. |
-| `scripts/` | PowerShell scripts that build everything and register the helper. |
+| 🔁 **One vault, two browsers** | Chrome and Edge share the same logins, live. |
+| ⚡ **Click-to-fill** | Focus a username box and your accounts for that site drop down. Type to filter, and use the arrow keys and Enter. |
+| 💾 **Smart save prompts** | After a sign-up or a new login: **Save**, **Not now** or **Never for this site**. It works on classic forms *and* modern JavaScript logins. |
+| 🔄 **Password change detection** | Logged in with a new password? AIOPM offers to **update** the saved one and keeps a history of old passwords. |
+| 🎲 **Strong password generator** | On sign-up forms it suggests a 20-character random password and fills the confirm box too. |
+| 🧹 **Self-cleaning vault** | If a filled login gets rejected ("wrong password"), AIOPM offers to remove it. Removed logins go to a **Trash** with **Undo**. |
+| 📥 **Import from Chrome and Edge** | Bring in both browsers' CSV exports. Duplicates are skipped, and conflicting passwords are flagged for review. |
+| 🔒 **Auto-lock** | Locks after 15 idle minutes (you can change this) and wipes the key from memory. |
+| 🧭 **Two-step logins** | Handles "email first, password next" flows like Google and Microsoft. |
+| 🌙 **Dark mode** | Follows your Windows theme, in the app and in the page popups. |
 
-### Security in brief
+## 📸 See it in action
 
-- **Encryption:** your master password goes through **Argon2id** (64 MiB of
-  memory, 3 passes) to make a 256-bit key. The vault is encrypted with
-  **XChaCha20-Poly1305**, which also detects tampering. Both come from the
-  well-known RustCrypto libraries. None of the crypto is home-made.
-- **Nothing leaves your PC.** There is no server and no sync. The vault is the
-  single file `%APPDATA%\AIOPM\vault.json`. Every save rewrites it safely, and
-  the previous copy is kept as `vault.json.bak`.
-- **The master password is never stored.** When the vault locks (Lock button,
-  tray menu, or after 15 idle minutes, which you can change), the key is wiped
-  from memory.
-- **A site only gets its own logins.** The extension takes the page address
-  from the browser, not from the page. The app only gives out a password when
-  the site matches (so `mail.google.com` can use a `google.com` login, but
-  `evil.com` gets nothing).
-- **The helper must prove it's allowed.** The app only listens on
-  `127.0.0.1` and wants a random secret from `%APPDATA%\AIOPM\ipc.json` with
-  every request. Only your Windows account can read that file.
-- **If you forget the master password, the vault can't be recovered.** Write
-  it down somewhere safe.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/autofill.png" alt="Account list under the username field"><br><sub><b>Click-to-fill.</b> Your accounts for the site, right under the field.</sub></td>
+    <td width="50%"><img src="docs/images/generator.png" alt="Strong password suggestion on a sign-up form"><br><sub><b>Generator.</b> A strong password on every sign-up form.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/save.png" alt="Save password prompt after signing up"><br><sub><b>Save prompt.</b> Appears after you sign up or log in with something new.</sub></td>
+    <td width="50%"><img src="docs/images/remove.png" alt="Offer to remove a login that did not work"><br><sub><b>Self-cleaning.</b> Logins that stopped working can go to the Trash.</sub></td>
+  </tr>
+</table>
 
----
+## 🧩 How it works
 
-## Setup (step by step)
+```mermaid
+flowchart LR
+    C["Chrome<br/>AIOPM extension"] -- native messaging --> H["aiopm-host.exe<br/>(tiny relay)"]
+    E["Edge<br/>AIOPM extension"] -- native messaging --> H
+    H -- "127.0.0.1 + secret token" --> A["AIOPM desktop app<br/>(Tauri · Rust)"]
+    A <--> V[("vault.json<br/>encrypted, on your disk")]
+```
 
-You do steps 1–3 once. They take about 30–45 minutes, mostly waiting for
-downloads.
+- **Extension (TypeScript, Manifest V3).** One build works in both browsers.
+  It finds login and sign-up forms, shows the popups, and fills fields. It
+  never stores passwords.
+- **Native host (Rust).** A tiny program the browser starts to pass messages
+  to the app.
+- **Desktop app (Tauri + Rust).** Holds the unlocked vault in memory, runs in
+  the system tray, and has a window for browsing, editing, importing and the
+  Trash.
+- **Core library (Rust).** Encryption, the vault format, site matching, CSV
+  import and the generator, all unit-tested.
 
-### 1. Install the tools
+## 🛡️ Security
 
-1. **Microsoft C++ Build Tools.** Download the installer directly from
-   <https://aka.ms/vs/stable/vs_BuildTools.exe> (or find "Build Tools for
-   Visual Studio" under "Tools for Visual Studio" on
-   <https://visualstudio.microsoft.com/downloads/>). Run it, tick
-   **"Desktop development with C++"**, and click Install (it is several GB).
-2. **WebView2.** Windows 10 and 11 already have it. Nothing to do.
-3. **Rust.** Download `rustup-init.exe` from
-   <https://www.rust-lang.org/tools/install>, run it, and press **Enter** to
-   accept the defaults. That installs the `x86_64-pc-windows-msvc` toolchain,
-   which is the one you want.
-4. **Node.js.** Download the **LTS** installer from <https://nodejs.org> and
-   install it with the default options.
-5. **Close every terminal window and open a new one** so it sees the new
-   tools. Then check them (each command should print a version number):
+| | |
+|---|---|
+| **Key derivation** | **Argon2id** (64 MiB memory, 3 passes) turns your master password into a 256-bit key. |
+| **Encryption** | **XChaCha20-Poly1305** authenticated encryption, with a fresh random nonce on every save. The header is bound to the ciphertext. |
+| **Libraries** | Well-known [RustCrypto](https://github.com/RustCrypto) crates. No home-made crypto. |
+| **Storage** | A single file, `%APPDATA%\AIOPM\vault.json`. Writes are atomic, with an automatic `.bak`. |
+| **Master password** | Never stored. If you lose it, the vault can't be opened, by design. |
+| **Site isolation** | Page addresses come from the browser, not the page, so a site only ever gets **its own** logins. |
+| **Local link** | The app listens on `127.0.0.1` only and requires a random secret token that only your Windows account can read. |
+| **Clipboard** | Copied passwords are cleared after 30 seconds. |
 
-   ```powershell
-   rustc --version
-   cargo --version
-   node --version
-   npm --version
-   ```
+> ⚠️ AIOPM is a personal project and hasn't had a professional security
+> audit. Read the code (it's small!) and decide for yourself.
 
-### 2. Build everything
+## 🚀 Quick start
 
-Open **PowerShell**, go to this folder, and run the build script:
+**Needs:** Windows 10/11, [Rust](https://www.rust-lang.org/tools/install),
+[Node.js LTS](https://nodejs.org) and the
+[C++ Build Tools](https://aka.ms/vs/stable/vs_BuildTools.exe) ("Desktop
+development with C++").
 
 ```powershell
-cd C:\Users\Admin\Documents\AIOPM
+git clone https://github.com/minhfixbug/AIOPM.git
+cd AIOPM
 powershell -ExecutionPolicy Bypass -File scripts\build-all.ps1
 ```
 
-The script:
+Then:
 
-1. runs the vault tests,
-2. builds the extension into `extension\dist`,
-3. builds the helper `aiopm-host.exe`,
-4. builds the desktop app and its installer (the first build takes 5–15
-   minutes),
-5. registers the helper with Chrome and Edge. This writes two registry keys
-   under your own account and doesn't need admin rights.
+1. Install the app from `target\release\bundle\nsis\` and create your master
+   password.
+2. Open `chrome://extensions` and `edge://extensions`, turn on **Developer
+   mode**, click **Load unpacked**, and choose `extension\dist`.
+3. *(Optional)* Import your Chrome and Edge passwords with **Import CSV** in
+   the app.
 
-When it finishes it prints "All done." If something fails, see
-[Troubleshooting](#troubleshooting).
+📖 **New to all this?** The [step-by-step setup guide](docs/SETUP.md) walks
+through every click, from installing the tools to troubleshooting.
 
-### 3. Install and start the desktop app
+## 🗂️ Project layout
 
-1. Run the installer it built:
-   `target\release\bundle\nsis\AIOPM_0.1.0_x64-setup.exe`.
-   Windows SmartScreen may warn you because the app isn't signed. Click
-   **More info → Run anyway** (it's your own build).
-2. Start **AIOPM** from the Start menu.
-3. Choose your **master password**. Use at least 10 characters; a short
-   sentence works well.
+```
+AIOPM/
+├── core/          Rust library: crypto, vault, site matching, import, generator (+ tests)
+├── desktop/       Tauri app: Rust backend (src-tauri/) + TypeScript UI (src/)
+├── native-host/   aiopm-host.exe: browser ⇄ app relay
+├── extension/     Chrome/Edge Manifest V3 extension (TypeScript, esbuild)
+├── scripts/       build-all.ps1, register-host.ps1, unregister-host.ps1
+└── docs/          Setup guide and screenshots
+```
 
-Closing the window keeps AIOPM running in the **system tray** (near the clock),
-so the browsers can still reach it. To quit, right-click the tray icon and
-choose **Quit AIOPM**. If you want AIOPM to start with Windows, press `Win+R`,
-type `shell:startup`, and put a shortcut to AIOPM in that folder.
+Run the tests with `cargo test -p aiopm-core`.
 
-### 4. Load the extension in Chrome
+## 🗺️ Roadmap
 
-1. Open `chrome://extensions`.
-2. Turn on **Developer mode** (top right).
-3. Click **Load unpacked** and choose the folder
-   `C:\Users\Admin\Documents\AIOPM\extension\dist`.
-4. Click the puzzle-piece icon in the toolbar and pin **AIOPM**.
+- [x] Encrypted local vault (Argon2id + XChaCha20-Poly1305)
+- [x] Chrome and Edge extension with click-to-fill
+- [x] Save, update and "never for this site" prompts
+- [x] Password generator
+- [x] Chrome/Edge CSV import with dedupe
+- [x] Failed-login cleanup with Trash and Undo
+- [ ] Windows Hello unlock
+- [ ] Start with Windows (tray only)
+- [ ] Password health report (weak, reused or old passwords)
+- [ ] TOTP / 2FA codes
+- [ ] Encrypted backup and restore
+- [ ] Firefox support
 
-### 5. Load the extension in Edge
+## 🤝 Contributing
 
-1. Open `edge://extensions`.
-2. Turn on **Developer mode** (left side).
-3. Click **Load unpacked** and choose the same `extension\dist` folder.
+Ideas, bug reports and pull requests are welcome. Please open an issue first
+for bigger changes. If you find a security problem, please report it privately
+instead of opening a public issue.
 
-The extension ID is **`ocbchbpnlbcnlenmmmclbikfjejanldi`** in both browsers
-(the `key` in the manifest fixes it). The helper only accepts that ID.
-
-### 6. Import your existing passwords
-
-1. **Chrome:** open `chrome://password-manager/settings` → **Export
-   passwords** → save the file.
-2. **Edge:** open `edge://wallet/passwords` → the **⋯** menu (or Settings) →
-   **Export passwords** → save the file.
-3. In AIOPM click **Import CSV**, pick the Chrome file, then do the same with
-   the Edge file.
-   - Logins already in the vault (same site, username and password) are
-     skipped.
-   - If Chrome and Edge have **different** passwords for the same login, both
-     are kept and marked **Review**. Open each one, keep the right one, and
-     delete the other.
-4. **Delete both CSV files and empty the Recycle Bin.** They hold your
-   passwords in plain text.
-
-### 7. Turn off the browsers' own password saving
-
-Otherwise both the browser and AIOPM will ask to save every password.
-
-- Chrome: `chrome://password-manager/settings` → turn off **Offer to save
-  passwords** and **Sign in automatically**.
-- Edge: `edge://settings/autofill/passwords` (or Settings → Passwords) → turn
-  off **Offer to save passwords** and **Autofill passwords**.
-
----
-
-## Daily use
-
-- **Log in:** click the username box and pick your account from the list.
-- **Sign up:** click the password box and pick "Use a strong password". When
-  you submit, choose **Save** on the card at the top right of the page. You
-  can correct the username on the card before saving.
-- **Changed a password:** log in with the new one and choose **Update**.
-- **A saved login stopped working:** if you log in with a password AIOPM
-  filled and the site says it's wrong, AIOPM asks whether to **Remove** it.
-  Removed logins go to the **Trash** in the app (with **Undo** right away, and
-  **Restore** for 30 days). If you then log in with the right password,
-  AIOPM offers to save it.
-- **AIOPM is locked:** the list under the field says so. Click it to open
-  AIOPM, unlock, then click the field again.
-- **Toolbar button:** shows whether AIOPM is unlocked and the logins for the
-  current site (Fill / Copy password). It also has a password generator.
-- **In the app:** search, add, edit, delete (to the Trash), see old passwords, copy. Copied
-  passwords are cleared from the clipboard after 30 seconds. **Settings** has
-  the auto-lock time, the "never save" sites list, and changing the master
-  password.
-- **Back up:** copy `%APPDATA%\AIOPM\vault.json` to a USB stick or cloud drive.
-  It stays encrypted.
-
----
-
-## Rebuilding after you change code
-
-| You changed | Run | Then |
-|---|---|---|
-| `extension/` | `cd extension` then `npm run build` | Click the reload ↻ icon on the AIOPM card in `chrome://extensions` / `edge://extensions`, and refresh open tabs |
-| `desktop/` or `core/` | `cd desktop` then `npm run tauri build` | Quit AIOPM from the tray and run the new installer |
-| `native-host/` | `cargo build --release -p aiopm-host` | `powershell -ExecutionPolicy Bypass -File scripts\register-host.ps1` |
-
-To try the desktop app without installing it, run `npm run tauri dev` in
-`desktop/`. It opens the app with live reload of the window UI.
-
-Run the vault tests with `cargo test -p aiopm-core`.
-
----
-
-## Troubleshooting
-
-**"The AIOPM helper is not registered"** in the browser: run
-`powershell -ExecutionPolicy Bypass -File scripts\register-host.ps1`, then
-fully close and reopen the browser. You can check
-`%LOCALAPPDATA%\AIOPM\com.aiopm.host.json`. Its `path` should point to
-`aiopm-host.exe`, and its `allowed_origins` should contain
-`chrome-extension://ocbchbpnlbcnlenmmmclbikfjejanldi/`.
-
-**"The AIOPM app is not running"**: start AIOPM from the Start menu, or click
-the message, which starts it if it has run at least once.
-
-**Nothing appears under the field**: the list only shows when you have saved
-logins for that site. Check that the vault is unlocked, and refresh the page
-after reloading the extension.
-
-**`link.exe not found` or `MSVC` errors while building**: the C++ Build Tools
-are missing the "Desktop development with C++" workload. Run the Visual Studio
-Installer and add it, then open a new terminal.
-
-**`cargo` or `npm` "is not recognized"**: open a new terminal after installing
-Rust or Node.
-
-**Script is blocked ("running scripts is disabled")**: use the
-`powershell -ExecutionPolicy Bypass -File ...` form shown above.
-
-**Forgot the master password**: the vault can't be opened. To start over,
-quit AIOPM and delete `%APPDATA%\AIOPM\vault.json` (and `vault.json.bak`).
-
----
-
-## Putting the code on GitHub
-
-`.gitignore` already keeps out build output and anything with passwords in it
-(`*.csv`, `vault.json`, keys). Your real vault lives in `%APPDATA%\AIOPM`,
-outside this folder, so it is never part of the repository. Still, before your
-first commit run `git status` and check the list has no CSV exports in it.
-
-## Known limits of version 0.1
-
-- Unlocking is by master password only (Windows Hello may come later).
-- Logins in pages inside frames fill from the in-page list, but the toolbar
-  popup's **Fill** button only fills the main page.
-- Unusual login pages (several steps, custom widgets) may not be detected. The
-  toolbar popup's Copy password always works.
-- There is no sync between computers. Copy `vault.json` if you need the vault
-  on another PC.
+<p align="center"><sub>Made with 🦀 Rust and ☕ by <a href="https://github.com/minhfixbug">minhfixbug</a></sub></p>
